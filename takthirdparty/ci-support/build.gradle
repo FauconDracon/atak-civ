@@ -21,7 +21,7 @@ tasks.assemble.finalizedBy cleanAndroidSourceSet
 
 android {
     namespace "gov.tak.thirdparty"
-    compileSdkVersion 29
+    compileSdkVersion 35
     libraryVariants.all { variant ->
         variant.outputs.each { output ->
             output.outputFileName = "takthirdparty-${variant.name}.aar"

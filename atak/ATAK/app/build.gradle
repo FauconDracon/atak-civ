@@ -32,6 +32,16 @@ allprojects {
         google()
         mavenCentral()
         mavenLocal()
+        // prebuilt takkernel from the TAK artifact server, when configured in local.properties
+        if (getProperty('takRepoMavenUrl', null) != null) {
+            maven {
+                url = consumeUrl
+                credentials {
+                    username = mavenUser
+                    password = mavenPassword
+                }
+            }
+        }
     }
 }
 
@@ -451,7 +461,7 @@ dependencies {
      } else {
          debugApi("gov.tak.kernel:takkernel-aar:${takKernelVersion}:debug@aar") { transitive = true }
          sdkApi("gov.tak.kernel:takkernel-aar:${takKernelVersion}:debug@aar") { transitive = true }
-         odkApi("gov.tak.kernel:takkernel-aar:${takKernelVersion}:release@aar") { transitive = true }
+         // odkApi (no odk build type in this release)("gov.tak.kernel:takkernel-aar:${takKernelVersion}:release@aar") { transitive = true }
          releaseApi("gov.tak.kernel:takkernel-aar:${takKernelVersion}:release@aar") { transitive = true }
      }
 }
