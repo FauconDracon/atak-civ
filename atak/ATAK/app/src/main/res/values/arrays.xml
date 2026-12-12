@@ -1263,4 +1263,15 @@
         <item>2000</item>
     </string-array>
     
+    <string-array name="night_filter_mode_names">
+        <item>Off</item>
+        <item>Goggle (green, red channel off)</item>
+        <item>Dark-adapted (red only)</item>
+    </string-array>
+    <string-array name="night_filter_mode_values">
+        <item>off</item>
+        <item>goggle</item>
+        <item>red</item>
+    </string-array>
+
 </resources>

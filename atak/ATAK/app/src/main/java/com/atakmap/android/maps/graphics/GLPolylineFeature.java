@@ -4,6 +4,7 @@ package com.atakmap.android.maps.graphics;
 import android.graphics.Color;
 import android.graphics.Typeface;
 
+import com.atakmap.android.nightvision.NightFilterMode;
 import com.atakmap.android.maps.MapItem;
 import com.atakmap.android.maps.MapTextFormat;
 import com.atakmap.android.maps.Polyline;
@@ -104,8 +105,21 @@ class GLPolylineFeature extends GLMapItemFeature implements
             throw new IllegalArgumentException();
     }
 
+    private static int scaleAlpha(int color, float scale) {
+        return (color & 0x00FFFFFF)
+                | ((int) (Color.alpha(color) * scale) << 24);
+    }
+
+    private final Runnable _nightListener = new Runnable() {
+        @Override
+        public void run() {
+            markDirty(FeatureDataStore2.PROPERTY_FEATURE_STYLE);
+        }
+    };
+
     @Override
     public void startObservingImpl() {
+        NightFilterMode.addChangeListener(_nightListener);
         _subject = (Polyline) super._subject;
 
         _subject.addOnFillColorChangedListener(this);
@@ -125,6 +139,7 @@ class GLPolylineFeature extends GLMapItemFeature implements
 
     @Override
     public void stopObservingImpl() {
+        NightFilterMode.removeChangeListener(_nightListener);
         // NOTE: `_subject` in this scope refers to the member variable that
         // hides the same-named member variable in the superclass
         if (_subject != null) {
@@ -356,6 +371,8 @@ class GLPolylineFeature extends GLMapItemFeature implements
                         | (strokeColor & 0x00FFFFFF);
             }
         }
+        final boolean night = NightFilterMode.isActive();
+
         int renderColor = strokeColor;
         if (MathUtils.hasBits(polyline.getRenderHints(),
                 Polyline.RENDER_FLAG_FADE_ITEM)) {
@@ -397,6 +414,20 @@ class GLPolylineFeature extends GLMapItemFeature implements
                     new BasicStrokeStyle(renderColor, strokeWeight,
                             extrudeStrokeStyle)
             });
+        } else if (night) {
+            // a thin full-brightness core inside a wide dim band: the core
+            // keeps the line sharp, the band keeps it findable, and far
+            // fewer pixels are fully lit than with a solid stroke. The
+            // core is white because hue is lost in a single-colour display
+            // and a dark hue such as red or blue would otherwise be dim.
+            s = new CompositeStyle(new Style[] {
+                    new BasicStrokeStyle(scaleAlpha(renderColor, 0.45f),
+                            strokeWeight + 4f, extrudeStrokeStyle),
+                    new BasicStrokeStyle(
+                            (renderColor & 0xFF000000) | 0x00FFFFFF,
+                            Math.max(1.5f, strokeWeight * 0.4f),
+                            extrudeStrokeStyle)
+            });
         } else {
             s = new BasicStrokeStyle(renderColor, strokeWeight,
                     extrudeStrokeStyle);
@@ -425,7 +456,10 @@ class GLPolylineFeature extends GLMapItemFeature implements
                     fillColor = ((fillColor >>> 1) & 0xFF000000)
                             | (fillColor & 0x00FFFFFF);
                 }
-                composite.add(new BasicFillStyle(fillColor));
+                // fills light the most pixels, so they are thinned at night
+                composite.add(new BasicFillStyle(night
+                        ? scaleAlpha(fillColor, 0.35f)
+                        : fillColor));
             }
             if (outlineStroke) {
                 composite

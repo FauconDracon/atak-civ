@@ -186,7 +186,9 @@ public class AppVersionUpgrade {
             Properties legacyPointers = new Properties();
             try (InputStream is = FileSystemUtils.getInputStreamFromAsset(
                     context, "wms/cleanup.properties")) {
-                legacyPointers.load(is);
+                // the asset is absent from the public source release
+                if (is != null)
+                    legacyPointers.load(is);
             } catch (IOException ignored) {
             }
 
