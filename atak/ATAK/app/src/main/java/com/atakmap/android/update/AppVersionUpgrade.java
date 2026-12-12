@@ -1,3 +1,4 @@
+// Modified by Faucon Systems, December 2026: null check for the missing wms/cleanup.properties asset. See NIGHT_MODES.md.
 
 package com.atakmap.android.update;
 

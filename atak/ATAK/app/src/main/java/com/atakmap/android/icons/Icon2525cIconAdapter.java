@@ -1,3 +1,4 @@
+// Modified by Faucon Systems, December 2026: night-mode outline symbols with brightness tiers. See NIGHT_MODES.md.
 
 package com.atakmap.android.icons;
 

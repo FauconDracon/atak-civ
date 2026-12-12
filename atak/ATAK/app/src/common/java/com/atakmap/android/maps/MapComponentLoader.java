@@ -1,3 +1,4 @@
+// Modified by Faucon Systems, December 2026: registers NightFilterComponent. See NIGHT_MODES.md.
 
 package com.atakmap.android.maps;
 

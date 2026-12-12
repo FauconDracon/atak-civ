@@ -1,3 +1,4 @@
+// Modified by Faucon Systems, December 2026: compileSdkVersion raised from 29 to 35. See NIGHT_MODES.md.
 buildscript {
     repositories {
         gradlePluginPortal()
