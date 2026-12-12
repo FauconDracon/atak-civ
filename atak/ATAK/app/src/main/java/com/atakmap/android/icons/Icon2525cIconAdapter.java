@@ -13,6 +13,8 @@ import com.atakmap.android.maps.AssetMapDataRef;
 import com.atakmap.android.maps.MapDataRef;
 import com.atakmap.android.maps.MapItem;
 import com.atakmap.android.maps.MapView;
+import com.atakmap.android.nightvision.NightFilterMode;
+import com.atakmap.android.nightvision.NightSymbols;
 import com.atakmap.android.maps.Marker;
 import com.atakmap.android.preference.AtakPreferences;
 import com.atakmap.android.user.icon.Icon2525cPallet;
@@ -392,7 +394,11 @@ public class Icon2525cIconAdapter implements IconAdapter {
 
         if (iconRef != null) {
             final String iconRefUri = iconRef.toUri();
-            Icon i = _iconCache.get(iconRefUri);
+            // night styling produces a different image for the same symbol
+            final boolean night = NightFilterMode.isActive();
+            final String cacheKey = night ? iconRefUri + "#night"
+                    : iconRefUri;
+            Icon i = _iconCache.get(cacheKey);
             if (i == null) {
                 Icon.Builder builder = new Icon.Builder();
 
@@ -412,6 +418,9 @@ public class Icon2525cIconAdapter implements IconAdapter {
                             Bitmap abmp = MarshalManager.marshal(bmp,
                                     gov.tak.api.commons.graphics.Bitmap.class,
                                     Bitmap.class);
+                            if (night)
+                                abmp = NightSymbols.outline(abmp,
+                                        NightSymbols.level(type));
 
                             builder.setImageUri(0,
                                     IconUtilities.encodeBitmap(abmp));
@@ -454,7 +463,7 @@ public class Icon2525cIconAdapter implements IconAdapter {
                 builder.setColor(MINIMAL_REPRESENTATION, affinityColor);
 
                 i = builder.build();
-                _iconCache.put(iconRefUri, i);
+                _iconCache.put(cacheKey, i);
             }
             if (marker.getIcon() != i
                     || marker.getIcon().getColor(0) != color) {

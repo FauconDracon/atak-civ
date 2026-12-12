@@ -16,7 +16,9 @@ import android.view.WindowInsetsController;
 import android.view.inspector.WindowInspector;
 
 import com.atakmap.android.maps.AbstractMapComponent;
+import com.atakmap.android.maps.MapOverlayManager;
 import com.atakmap.android.maps.MapView;
+import com.atakmap.android.overlay.MapOverlayRenderer;
 import com.atakmap.android.preference.AtakPreferences;
 import com.atakmap.map.layer.opengl.GLLayerFactory;
 import com.atakmap.map.opengl.GLMapSurface;
@@ -34,6 +36,8 @@ public class NightFilterComponent extends AbstractMapComponent implements
     private MapView mapView;
     private AtakPreferences prefs;
     private final NightFilterOverlay.FilterLayer layer = new NightFilterOverlay.FilterLayer();
+    private final MapOverlayRenderer mapDim = new MapOverlayRenderer(
+            MapView.RenderStack.RASTER_OVERLAYS, new NightMapDim());
     private boolean installed;
 
     private static final long SWEEP_MS = 200;
@@ -85,11 +89,14 @@ public class NightFilterComponent extends AbstractMapComponent implements
      */
     private synchronized void setMapFilter(NightFilterMode mode) {
         layer.mode = mode;
+        NightFilterMode.setCurrent(mode);
         if (mode != NightFilterMode.OFF && !installed) {
             mapView.addLayer(MapView.RenderStack.WIDGETS, layer);
+            MapOverlayManager.installOverlayRenderer(mapView, mapDim);
             installed = true;
         } else if (mode == NightFilterMode.OFF && installed) {
             mapView.removeLayer(MapView.RenderStack.WIDGETS, layer);
+            MapOverlayManager.uninstallOverlayRenderer(mapView, mapDim);
             installed = false;
         }
         final GLMapSurface surface = mapView

@@ -1,6 +1,9 @@
 
 package com.atakmap.android.nightvision;
 
+import java.util.Set;
+import java.util.concurrent.CopyOnWriteArraySet;
+
 /**
  * Night palettes for the final-pass colour filter.
  *
@@ -26,6 +29,37 @@ public enum NightFilterMode {
         this.red = red;
         this.green = green;
         this.blue = blue;
+    }
+
+    private static volatile NightFilterMode current = OFF;
+    private static final Set<Runnable> listeners = new CopyOnWriteArraySet<>();
+
+    /** The mode currently applied to the screen. */
+    public static NightFilterMode current() {
+        return current;
+    }
+
+    /** True while either night palette is applied. */
+    public static boolean isActive() {
+        return current != OFF;
+    }
+
+    static void setCurrent(NightFilterMode m) {
+        final boolean wasActive = isActive();
+        current = m;
+        // restyling only depends on night versus day, not on which palette
+        if (wasActive != isActive())
+            for (Runnable l : listeners)
+                l.run();
+    }
+
+    /** Called when the screen switches between day and night styling. */
+    public static void addChangeListener(Runnable l) {
+        listeners.add(l);
+    }
+
+    public static void removeChangeListener(Runnable l) {
+        listeners.remove(l);
     }
 
     public static NightFilterMode fromValue(String v) {

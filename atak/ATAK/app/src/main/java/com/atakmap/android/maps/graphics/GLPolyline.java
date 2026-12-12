@@ -7,6 +7,7 @@ import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.opengl.GLES30;
 
+import com.atakmap.android.nightvision.NightFilterMode;
 import com.atakmap.android.maps.MapItem;
 import com.atakmap.android.maps.MapTextFormat;
 import com.atakmap.android.maps.MapView;
@@ -189,6 +190,7 @@ public class GLPolyline extends GLShape2 implements
         onLabelsChanged(_subject);
         altitudeMode = _subject.getAltitudeMode();
         refreshStyle();
+        NightFilterMode.addChangeListener(_nightListener);
         _subject.addOnPointsChangedListener(this);
         _subject.addOnBasicLineStyleChangedListener(this);
         _subject.addOnLabelsChangedListener(this);
@@ -201,6 +203,7 @@ public class GLPolyline extends GLShape2 implements
     @Override
     public void stopObserving() {
         super.stopObserving();
+        NightFilterMode.removeChangeListener(_nightListener);
         _subject.removeOnPointsChangedListener(this);
         _subject.removeOnBasicLineStyleChangedListener(this);
         _subject.removeOnLabelsChangedListener(this);
@@ -279,6 +282,23 @@ public class GLPolyline extends GLShape2 implements
                 (int) (b * 255));
     }
 
+    private static int scaleAlpha(int color, float scale) {
+        return (color & 0x00FFFFFF)
+                | ((int) (Color.alpha(color) * scale) << 24);
+    }
+
+    private final Runnable _nightListener = new Runnable() {
+        @Override
+        public void run() {
+            context.queueEvent(new Runnable() {
+                @Override
+                public void run() {
+                    refreshStyle();
+                }
+            });
+        }
+    };
+
     private void refreshStyle() {
         final int style = _subject.getStyle();
         final int basicStyle = _subject.getBasicLineStyle();
@@ -295,6 +315,8 @@ public class GLPolyline extends GLShape2 implements
         _outlineStroke = ((style & Polyline.STYLE_OUTLINE_STROKE_MASK) != 0);
         _outlineHalo = ((style & Polyline.STYLE_OUTLINE_HALO_MASK) != 0);
         basicLineStyle = basicStyle;
+
+        final boolean night = NightFilterMode.isActive();
 
         int renderColor = strokeColor;
         if (MathUtils.hasBits(_subject.getRenderHints(),
@@ -324,6 +346,19 @@ public class GLPolyline extends GLShape2 implements
                     bg,
                     new BasicStrokeStyle(renderColor, this.strokeWeight)
             });
+        } else if (night) {
+            // a thin full-brightness core inside a wide dim band: the core
+            // keeps the line sharp, the band keeps it findable, and far
+            // fewer pixels are fully lit than with a solid stroke. The
+            // core is white because hue is lost in a single-colour display
+            // and a dark hue such as red or blue would otherwise be dim.
+            s = new CompositeStyle(new Style[] {
+                    new BasicStrokeStyle(scaleAlpha(renderColor, 0.45f),
+                            this.strokeWeight + 4f),
+                    new BasicStrokeStyle(
+                            (renderColor & 0xFF000000) | 0x00FFFFFF,
+                            Math.max(1.5f, this.strokeWeight * 0.4f))
+            });
         } else {
             s = new BasicStrokeStyle(renderColor, this.strokeWeight);
         }
@@ -343,7 +378,10 @@ public class GLPolyline extends GLShape2 implements
 
         if (composite != null) {
             if (fill) {
-                composite.add(new BasicFillStyle(this.fillColor));
+                // fills light the most pixels, so they are thinned at night
+                composite.add(new BasicFillStyle(night
+                        ? scaleAlpha(this.fillColor, 0.35f)
+                        : this.fillColor));
             }
             if (_outlineStroke) {
                 composite

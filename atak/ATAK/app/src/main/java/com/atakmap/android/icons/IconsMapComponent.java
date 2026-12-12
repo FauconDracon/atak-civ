@@ -17,6 +17,7 @@ import com.atakmap.android.maps.MapEvent;
 import com.atakmap.android.maps.MapEventDispatcher;
 import com.atakmap.android.maps.MapGroup;
 import com.atakmap.android.maps.MapView;
+import com.atakmap.android.nightvision.NightFilterMode;
 import com.atakmap.android.maps.Marker;
 import com.atakmap.android.maps.graphics.GLBitmapLoader;
 import com.atakmap.android.preference.AtakPreferences;
@@ -60,6 +61,7 @@ public class IconsMapComponent extends AbstractMapComponent {
         _mapView = view;
 
         _adapter = new IconsMapAdapter(context);
+        NightFilterMode.addChangeListener(_nightRefresh);
         _iconsetDropdown = new IconManagerDropdown(view);
 
         // adapt existing markers
@@ -184,6 +186,7 @@ public class IconsMapComponent extends AbstractMapComponent {
         view.getMapEventDispatcher().removeMapEventListener(
                 MapEvent.ITEM_REFRESH, _itemListener);
 
+        NightFilterMode.removeChangeListener(_nightRefresh);
         if (_adapter != null) {
             AtakBroadcast.getInstance().unregisterReceiver(_adapter);
             _adapter.dispose();
@@ -219,6 +222,26 @@ public class IconsMapComponent extends AbstractMapComponent {
             if (event.getItem() instanceof Marker) {
                 _adapter.adaptMarkerIcon((Marker) event.getItem());
             }
+        }
+    };
+
+    /**
+     * Redraw every marker's icon when night styling is switched on or off
+     */
+    private final Runnable _nightRefresh = new Runnable() {
+        @Override
+        public void run() {
+            final IconsMapAdapter adapter = _adapter;
+            if (adapter == null || _mapView == null)
+                return;
+            MapGroup.deepMapItems(_mapView.getRootGroup(),
+                    new MapGroup.OnItemCallback<Marker>(Marker.class) {
+                        @Override
+                        public boolean onMapItem(Marker item) {
+                            adapter.adaptMarkerIcon(item);
+                            return false;
+                        }
+                    });
         }
     };
 
