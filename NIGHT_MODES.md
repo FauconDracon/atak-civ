@@ -66,8 +66,8 @@ Please include the device model and screen type (OLED or LCD), the night
 vision device and whether it has a filtered objective, the screen brightness
 setting, and photos through the eyepiece if you can take them.
 
-Report results as a comment on the open pull request for this branch:
-https://github.com/FauconDracon/atak-civ/pull/1
+Report results by opening an issue on this fork:
+https://github.com/FauconDracon/atak-civ/issues/new
 
 ## Known limits
 
