@@ -59,6 +59,14 @@
             android:entryValues="@array/sidepane_handle_values"
             android:defaultValue="Dark"/>
 
+        <com.atakmap.android.gui.PanListPreference
+            android:title="@string/night_filter_mode_title"
+            android:key="night_filter_mode"
+            android:summary="@string/night_filter_mode_summary"
+            android:entries="@array/night_filter_mode_names"
+            android:entryValues="@array/night_filter_mode_values"
+            android:defaultValue="off" />
+
         <MultiSelectListPreference
             android:dialogTitle="@string/coordinate_entry_tabs_dialog_title"
             android:icon="@drawable/tabs"

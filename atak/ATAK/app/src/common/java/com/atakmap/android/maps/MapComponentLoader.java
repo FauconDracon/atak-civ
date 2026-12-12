@@ -6,6 +6,7 @@ import android.os.Handler;
 import com.atak.plugins.impl.PluginMapComponent;
 import com.atakmap.android.bloodhound.BloodHoundMapComponent;
 import com.atakmap.android.brightness.BrightnessComponent;
+import com.atakmap.android.nightvision.NightFilterComponent;
 import com.atakmap.android.channels.ChannelsMapComponent;
 import com.atakmap.android.chat.ChatManagerMapComponent;
 import com.atakmap.android.compassring.CompassRingMapComponent;
@@ -173,6 +174,7 @@ public class MapComponentLoader {
 
         // Night Vision Component must be placed after Location
         mapComponents.add(NightVisionMapWidgetComponent.class);
+        mapComponents.add(NightFilterComponent.class);
         mapComponents.add(ResectionMapComponent.class);
         mapComponents.add(MetricReportMapComponent.class);
 

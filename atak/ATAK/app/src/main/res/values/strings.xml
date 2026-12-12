@@ -6218,4 +6218,6 @@
   <string name="installing_s">Installing %s</string>
   <string name="the_passphrase_change_failed">the passphrase change failed</string>
   <string name="passphrase_entered_was_already_in_use">passphrase entered was already in use</string>
+  <string name="night_filter_mode_title">Night colour filter</string>
+  <string name="night_filter_mode_summary">Redraw the whole screen in a single night colour. Goggle keeps the red channel dark for use around night vision devices; Dark-adapted uses red only to preserve unaided night vision.</string>
 </resources>
