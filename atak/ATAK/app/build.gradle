@@ -1,3 +1,4 @@
+// Modified by Faucon Systems, December 2026: removed the undefined odk dependency; added the TAK artifact repository when configured. See NIGHT_MODES.md.
 buildscript {
     apply from: '../../gradle/takrepo.gradle', to: project
     apply from: '../../gradle/versions.gradle', to: project

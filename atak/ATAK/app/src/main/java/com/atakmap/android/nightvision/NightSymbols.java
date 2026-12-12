@@ -1,3 +1,4 @@
+// Added by Faucon Systems, December 2026. Not part of the upstream ATAK-CIV release. See NIGHT_MODES.md.
 
 package com.atakmap.android.nightvision;
 

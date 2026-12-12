@@ -1,3 +1,4 @@
+// Modified by Faucon Systems, December 2026: night-mode line and fill styling. See NIGHT_MODES.md.
 
 package com.atakmap.android.maps.graphics;
 

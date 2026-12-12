@@ -1,3 +1,4 @@
+// Modified by Faucon Systems, December 2026: re-adapts marker icons when night styling is switched. See NIGHT_MODES.md.
 
 package com.atakmap.android.icons;
 
